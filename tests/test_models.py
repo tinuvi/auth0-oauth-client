@@ -1,6 +1,8 @@
 import uuid
 
+from django.core.management import call_command
 from django.db import IntegrityError
+from django.test import TestCase
 from django.test import TransactionTestCase
 
 from auth0_oauth_client.models import AccountLinking
@@ -189,3 +191,14 @@ class AccountTokenModelTest(TransactionTestCase):
         entry = AccountToken.objects.get(user_id="auth0|user123")
         self.assertEqual(entry.refresh_token, "rt_updated")
         self.assertEqual(AccountToken.objects.count(), 1)
+
+
+class DefaultIdTest(TestCase):
+    def test_should_use_uuid7_as_default_id(self):
+        for model in (AccountLinking, AccountToken, ConnectedAccount):
+            with self.subTest(model=model.__name__):
+                self.assertEqual(model().id.version, 7)
+
+    def test_should_have_no_pending_migrations(self):
+        # Exits with a non-zero status (SystemExit) when the models and the migrations differ
+        call_command("makemigrations", "auth0_oauth_client", check=True, dry_run=True, verbosity=0)

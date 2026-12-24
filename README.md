@@ -7,12 +7,6 @@ A Django-focused Auth0 integration providing automated OIDC flows, account linki
 
 It's an opinionated library focused on the needs of our own products. Feel free to fork it and adapt it to your needs.
 
-## Read this before using it
-
-This library uses
-`uuid7` for the ID columns when the Python version is 3.14 or higher. If you're using Python 3.12 or 3.13, it will use
-`uuid4` instead. If your project updates to Python 3.14, it will break. We know this behavior is unacceptable for a library. That's why we are letting you know in advance. Again, fork this library and adapt it to your needs.
-
 ## Rules
 
 The [`sample_app`](./samples) demonstrates how to use the library. It implements the following rules:
@@ -33,6 +27,12 @@ The [`sample_app`](./samples) demonstrates how to use the library. It implements
         - Later, a different Auth0 user logs in with Google as `xpto@acme.com`. It is linked into the Facebook account, which remains the primary account, only if that login's email is verified and the owner, read fresh from the Management API, is still a social account whose email equals `xpto@acme.com` (case-insensitive), is verified and is not newer than the logged-in account.
         - Logging in with `qwerty@gmail.com` does not match the connected account.
         - When the owner is an email/password account, or any of these conditions fails, the connected account is left untouched and the rules above decide.
+
+## Upgrading to 0.8.0
+
+- Python 3.14 is now the minimum version. Python 3.12 and 3.13 users should stay on 0.7.x.
+- Django 6 is supported. Django 5.2 (5.2.9 or higher) still works.
+- The ID columns always use `uuid7`. Before, Python 3.12 and 3.13 used `uuid4`. No migration is needed: the column type is the same, and existing `uuid4` IDs remain valid. Only new rows get a `uuid7`.
 
 ## Upgrading to 0.7.2
 
@@ -63,7 +63,8 @@ At the time of writing this README (2026-02-13), [My Account API is not GA yet](
 
 Add `auth0_oauth_client` to your project dependencies. The library requires:
 
-- Django 4.2+
+- Python 3.14+
+- Django 5.2.9+ or 6.x
 - `requests`
 - `PyJWT`
 - `auth0-python`
