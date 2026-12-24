@@ -1,13 +1,10 @@
-from django.db import models
+from uuid import uuid7
 
-try:
-    from uuid import uuid7 as default_uuid
-except:  # noqa: B001,E722
-    from uuid import uuid4 as default_uuid
+from django.db import models
 
 
 class _StandardModelMixin(models.Model):
-    id = models.UUIDField(primary_key=True, default=default_uuid, editable=False, verbose_name="Id")
+    id = models.UUIDField(primary_key=True, default=uuid7, editable=False, verbose_name="Id")
     created_at = models.DateTimeField(auto_now_add=True, editable=False, verbose_name="Created at")
     updated_at = models.DateTimeField(auto_now=True, editable=False, verbose_name="Updated at")
 
